@@ -436,7 +436,7 @@ void connectCalendar() {
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
   const String zone = googleTimezone();
-  configTzTime(zone.c_str(), "time.google.com");
+  configTzTime(zone.c_str(), "time.google.com", "time1.google.com", "time2.google.com");
   state = State::Online;
   wakeScreen();
   ++feedGeneration;
@@ -656,6 +656,12 @@ void loop() {
                     displayReady ? "ready" : "unavailable", portalActive ? "open" : "closed",
                     WiFi.status() == WL_CONNECTED ? "connected" : "disconnected",
                     synced ? "synced" : "waiting", visibleEvents);
+    }
+    if (command == "google-status") {
+      Serial.printf("Google status: %s. System clock: %s. Request: %s.\n",
+                    *calendarStatus ? calendarStatus : "synced",
+                    time(nullptr) > 1735689600 ? "ready" : "waiting",
+                    fetchBusy ? "running" : "idle");
     }
   }
   TouchGesture gesture;

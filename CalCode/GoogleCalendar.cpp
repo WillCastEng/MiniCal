@@ -58,6 +58,9 @@ int request(const String& url, const String* form, String& result) {
     if (http.writeToStream(&response) < 0) code = 0;
     else result = std::move(response.text);
   }
+  if (code <= 0 || (code >= 400 && code != 403 && code != 404)) {
+    Serial.printf("Google request failed: %s (%d).\n", form ? "authorization" : "calendar", code);
+  }
   http.end();
   return code;
 }
