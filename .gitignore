@@ -1,0 +1,10 @@
+*credentials*.json
+client_secret*.json
+*token*.json
+*.pem
+*.key
+.env*
+__pycache__/
+build/
+*.bin
+*.elf

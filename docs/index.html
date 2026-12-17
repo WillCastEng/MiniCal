@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MiniCal by Will Cast | Setup and controls</title>
+  <style>
+    :root { color-scheme: light; background: #f4f7fb; color: #17283d; font: 17px/1.62 system-ui, sans-serif; }
+    body { max-width: 760px; padding: 0 22px 60px; margin: 0 auto; }
+    header { padding: clamp(36px, 9vw, 86px) 0 27px; border-bottom: 1px solid #ccd8e7; }
+    h1 { font-size: clamp(3rem, 11vw, 6rem); letter-spacing: -.08em; line-height: .95; margin: 0 0 18px; }
+    h2 { margin: 35px 0 12px; letter-spacing: -.027em; line-height: 1.15; }
+    h3 { margin: 24px 0 6px; line-height: 1.35; }
+    p { margin: 7px 0 13px; }
+    a { color: #145989; text-underline-offset: .18em; }
+    nav { display: flex; gap: 22px; margin-top: 20px; flex-wrap: wrap; }
+    ol { padding-left: 23px; } li { margin-bottom: 9px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 8px; background: #e1ebf7; padding: 14px; font-size: .84em; }
+    dl { display: grid; grid-template-columns: minmax(100px, 155px) 1fr; gap: 10px 18px; }
+    dt { font-weight: 700; } dd { margin: 0; }
+    .reset { background: #f7e5d2; border-radius: 8px; padding: 12px 15px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MiniCal</h1>
+    <p>By Will Cast</p>
+    <nav aria-label="Guide"><a href="#setup">Set up your device</a><a href="#controls">Use your device</a></nav>
+  </header>
+  <main>
+    <section id="setup">
+      <h2>Set up your device</h2>
+      <h3>1. Connect to home Wi-Fi</h3>
+      <p>Scan this guide before joining MiniCal’s temporary network. On your phone, join the Wi-Fi name on the welcome screen using the password printed below the QR code. Stay connected if your phone says the network has no internet. Open <code>http://192.168.4.1</code> and enter your home 2.4 GHz Wi-Fi name and password.</p>
+      <h3>2. Create Google Calendar credentials</h3>
+      <ol>
+        <li>Open <a href="https://console.cloud.google.com/">Google Cloud Console</a> and create a project. In the project, <a href="https://console.cloud.google.com/apis/library/calendar-json.googleapis.com">enable the Google Calendar API</a>.</li>
+        <li>Open <a href="https://console.cloud.google.com/auth/overview">Google Auth Platform</a> and fill in the app name and contact details. For personal Gmail, choose <strong>External</strong> under Audience. While in Testing, add your Google account as a test user. Under Data Access, add <code>https://www.googleapis.com/auth/calendar.readonly</code>.</li>
+        <li>Under <a href="https://console.cloud.google.com/auth/clients">Clients</a>, create a <strong>Desktop app</strong> OAuth client. Download its JSON. Keep it on your computer. MiniCal uses Google sign-in to read calendar events.</li>
+      </ol>
+      <p>External apps in Testing can receive refresh tokens that expire after seven days. For longer use, review Google’s publishing and verification requirements before switching the app to Production. <a href="https://developers.google.com/identity/protocols/oauth2#expiration">Google token expiration rules</a></p>
+      <h3>3. Sign in once over USB</h3>
+      <p>Install <a href="https://www.python.org/downloads/">Python 3</a>, download and extract <a href="https://github.com/WillCastEng/MiniCal/archive/refs/heads/main.zip">the MiniCal files</a>, then open a terminal in the extracted folder. Connect MiniCal with a USB data cable and close Arduino Serial Monitor if open.</p>
+      <pre><code>python -m pip install -r requirements.txt
+python setup_minical.py --list-ports
+python setup_minical.py --port COM4 --client "PATH_TO_JSON" --timezone pacific</code></pre>
+      <p>Replace <code>COM4</code> and <code>PATH_TO_JSON</code> with your board’s port and downloaded JSON path. On macOS or Linux, use <code>python3</code> if needed. Time zone options are <code>pacific</code>, <code>mountain</code>, <code>arizona</code>, <code>central</code>, <code>eastern</code>, <code>alaska</code>, <code>hawaii</code>, and <code>utc</code>.</p>
+      <p>In the browser, sign in and approve read-only Calendar access. Wait for events to appear. Then power MiniCal from a USB wall adapter. It syncs directly with Google over Wi-Fi.</p>
+      <details><summary>Installing or updating the firmware</summary><p>Open <code>CalCode/CalCode.ino</code> in Arduino IDE. Choose ESP32S3 Dev Module with Arduino-ESP32 3.3.12, 16 MB flash, OPI PSRAM, the 16M Flash (3MB APP/9.9MB FATFS) partition, and USB CDC On Boot enabled. Select the board’s USB port and upload.</p></details>
+    </section>
+    <section id="controls">
+      <h2>Use your device</h2>
+      <dl>
+        <dt>Single tap</dt><dd>In cards, select the second event, then advance one event per tap. In the list, scroll down one event.</dd>
+        <dt>Double tap</dt><dd>Open the selected event in cards or the top event in the list. Double-tap again to close its details.</dd>
+        <dt>Hold 1 second</dt><dd>Return to the next upcoming event while your finger is still down.</dd>
+        <dt>Hold 5 seconds</dt><dd>Switch between the cards and list views.</dd>
+        <dt>Hold 30 seconds</dt><dd>Clear saved Wi-Fi and Google authorization and restart at the welcome screen.</dd>
+      </dl>
+      <p>Today’s events are blue, tomorrow’s are orange, and later events are purple. The screen turns off after five minutes of inactivity. Touch the sensor, tap the enclosure, or let a calendar event wake it ten minutes before it starts.</p>
+      <p class="reset">Before giving MiniCal away, hold for 30 seconds until the welcome screen returns. The new owner can then connect their own Wi-Fi and Google account.</p>
+    </section>
+  </main>
+</body>
+</html>
